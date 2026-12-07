@@ -52,7 +52,14 @@ public class MemberRepository : IMemberRepository
                          .SelectMany(m => m.Memberships)
                          .Any(ms => ms.EndDate > DateTime.Now);
     }
-
+    public IEnumerable<Member> GetMembersWithoutActiveMembership()
+    {
+        return _dbContext.Members
+                         .AsNoTracking()
+                         .Where(m => !m.Memberships.Any(ms => ms.EndDate > DateTime.Now))
+                         .OrderBy(m => m.Name)
+                         .ToList();
+    }
     public bool Add(Member member)
     {
         _dbContext.Members.Add(member);

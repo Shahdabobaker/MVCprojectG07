@@ -1,0 +1,77 @@
+﻿@model IEnumerable<MembershipViewModel>
+@using MVCprojectG02.ViewModels
+
+@{
+    ViewData["Title"] = "Memberships";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Memberships</h1>
+        <p class="text-muted mb-0">Current memberships: active now, or starting soon. Expired ones stay in each member's history.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">New membership</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (Model.Any())
+{
+    <div class="text-muted mb-3">
+        @Model.Count(m => m.Status == "Active") active · @Model.Count(m => m.Status == "Upcoming") upcoming
+    </div>
+
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Member</th>
+                <th>Plan</th>
+                <th>Period</th>
+                <th>Time left</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var badge = item.Status switch
+                {
+                    "Active" => "bg-success",
+                    "Upcoming" => "bg-info text-dark",
+                    _ => "bg-secondary"
+                };
+
+                <tr>
+                    <td>
+                        <a asp-controller="Member" asp-action="Details" asp-route-id="@item.MemberId">@item.MemberName</a>
+                    </td>
+                    <td>@item.PlanName</td>
+                    <td>@item.StartDate.ToString("d MMM yyyy") → @item.EndDate.ToString("d MMM yyyy")</td>
+                    <td>@item.RemainingDays days</td>
+                    <td><span class="badge @badge">@item.Status</span></td>
+                    <td class="text-end">
+                        @if (item.Status != "Expired")
+                        {
+                            <form asp-action="Cancel" method="post" class="d-inline" onsubmit="return confirm('Cancel this membership?');">
+                                <input type="hidden" name="memberId" value="@item.MemberId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No memberships yet</p>
+}

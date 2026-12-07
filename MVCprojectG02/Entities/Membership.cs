@@ -1,4 +1,5 @@
 ﻿namespace MVCprojectG02.Entities;
+
 public class Membership : BaseEntity
 {
     public DateTime StartDate { get; set; }
@@ -9,5 +10,6 @@ public class Membership : BaseEntity
 
     public int PlanId { get; set; }
     public Plan Plan { get; set; } = null!;
-    public string Status => EndDate > DateTime.Now ? "Active" : "Expired";
+
+    public string Status => StartDate > DateTime.Now ? "Upcoming" : EndDate > DateTime.Now ? "Active" : "Expired";
 }
