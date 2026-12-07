@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using MVCprojectG02.Entities;
 using MVCprojectG02.Repositories;
 using MVCprojectG02.ViewModels;
 
@@ -42,5 +43,89 @@ public class MembershipService : IMembershipService
                               .Where(p => p.IsActive)
                               .Select(p => new PlanSelectListViewModel { Id = p.Id, Name = p.Name })
                               .ToList();
+    }
+
+    public bool CreateMembership(CreateMemberShipViewModel model, out string? error)
+    {
+        error = null;
+
+        var member = _memberRepository.GetById(model.MemberId);
+        if (member is null)
+        {
+            error = "Member was not found.";
+            return false;
+        }
+
+        var plan = _planRepository.GetById(model.PlanId);
+        if (plan is null)
+        {
+            error = "Plan was not found.";
+            return false;
+        }
+
+        if (!plan.IsActive)
+        {
+            error = "This plan is not active.";
+            return false;
+        }
+
+        var start = model.StartDate?.Date ?? DateTime.Today;
+        if (start < DateTime.Today)
+        {
+            error = "Start date cannot be in the past.";
+            return false;
+        }
+
+        var latestEnd = _membershipRepository.GetLatestEndDate(model.MemberId);
+        if (latestEnd.HasValue && latestEnd.Value > start)
+            start = latestEnd.Value;
+
+        var membership = new Membership
+        {
+            MemberId = model.MemberId,
+            PlanId = model.PlanId,
+            StartDate = start,
+            EndDate = start.AddDays(plan.DurationDays)
+        };
+
+        if (_membershipRepository.Add(membership) <= 0)
+        {
+            error = "Failed to create the membership.";
+            return false;
+        }
+
+        return true;
+    }
+
+    public bool CancelMembership(int memberId, out string? error)
+    {
+        error = null;
+
+        var membership = _membershipRepository.GetCurrentByMemberId(memberId);
+        if (membership is null)
+        {
+            error = "No active or upcoming membership to cancel.";
+            return false;
+        }
+
+        int result;
+
+        if (membership.StartDate > DateTime.Now)
+        {
+            result = _membershipRepository.Delete(membership);
+        }
+        else
+        {
+            membership.EndDate = DateTime.Now;
+            membership.UpdatedAt = DateTime.Now;
+            result = _membershipRepository.Update(membership);
+        }
+        if (result <= 0)
+        {
+            error = "Failed to cancel the membership.";
+            return false;
+        }
+
+        return true;
     }
 }

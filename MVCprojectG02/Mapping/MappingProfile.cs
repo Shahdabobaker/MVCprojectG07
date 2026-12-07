@@ -13,11 +13,7 @@ public class MappingProfile : Profile
 
         CreateMap<Membership, MembershipViewModel>()
             .ForMember(d => d.MemberName, o => o.MapFrom((s, d) => s.Member.Name))
-            .ForMember(d => d.PlanName, o => o.MapFrom((s, d) => s.Plan.Name))
-            .ForMember(d => d.RemainingDays, o => o.MapFrom((s, d) =>
-            s.EndDate <= DateTime.Now
-            ? 0
-            : (int)Math.Ceiling((s.EndDate - (s.StartDate > DateTime.Now ? s.StartDate : DateTime.Now)).TotalDays)));
+            .ForMember(d => d.PlanName, o => o.MapFrom((s, d) => s.Plan.Name));
 
         CreateMap<Member, MemberDetailsViewModel>()
             .ForMember(d => d.Gender, o => o.MapFrom((s, d) => s.Gender.ToString()))

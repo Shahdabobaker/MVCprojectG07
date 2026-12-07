@@ -19,4 +19,19 @@ public class MembershipRepository : GenericRepository<Membership>, IMembershipRe
                          .OrderBy(m => m.StartDate)
                          .ToList();
     }
+
+    public DateTime? GetLatestEndDate(int memberId)
+    {
+        return _dbContext.Memberships
+                         .Where(m => m.MemberId == memberId && m.EndDate > DateTime.Now)
+                         .Max(m => (DateTime?)m.EndDate);
+    }
+
+    public Membership? GetCurrentByMemberId(int memberId)
+    {
+        return _dbContext.Memberships
+                         .Where(m => m.MemberId == memberId && m.EndDate > DateTime.Now)
+                         .OrderBy(m => m.StartDate)
+                         .FirstOrDefault();
+    }
 }
