@@ -2,10 +2,8 @@
 
 namespace MVCprojectG02.Repositories;
 
-public interface IPlanRepository
+public interface IPlanRepository : IGenericRepository<Plan>
 {
-    IEnumerable<Plan> GetAll();
-    Plan? GetById(int id);
-    int Update(Plan plan);
+
     bool HasActiveMemberships(int planId);
 }
