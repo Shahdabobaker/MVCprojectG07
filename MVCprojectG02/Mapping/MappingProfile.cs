@@ -51,5 +51,6 @@ public class MappingProfile : Profile
     }
 
     private static Membership? LatestMembership(Member member)
-        => member.Memberships.OrderByDescending(ms => ms.StartDate).FirstOrDefault();
+    => member.Memberships.Where(ms => ms.EndDate > DateTime.Now).OrderBy(ms => ms.StartDate).FirstOrDefault()
+       ?? member.Memberships.OrderByDescending(ms => ms.EndDate).FirstOrDefault();
 }
