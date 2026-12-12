@@ -6,7 +6,7 @@ public interface IMemberService
 {
     IEnumerable<MemberViewModel> GetAllMembers();
     MemberDetailsViewModel? GetMemberDetails(int id);
-    bool CreateMember(CreateMemberViewModel model, out string? error);
+    Task<(bool Success, string? Error)> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default);
     EditMemberViewModel? GetMemberForEdit(int id);
     bool? UpdateMember(int id, EditMemberViewModel model, out string? error);
     bool DeleteMember(int id, out string? error);

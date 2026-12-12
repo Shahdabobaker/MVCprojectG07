@@ -7,10 +7,12 @@ namespace MVCprojectG02.Controllers;
 public class MemberController : Controller
 {
     private readonly IMemberService _memberService;
+    private readonly IAttachmentService _attachmentService;
 
-    public MemberController(IMemberService memberService)
+    public MemberController(IMemberService memberService, IAttachmentService attachmentService)
     {
         _memberService = memberService;
+        _attachmentService = attachmentService;
     }
 
     public IActionResult Index()
@@ -33,6 +35,17 @@ public class MemberController : Controller
     }
 
     [HttpGet]
+    public IActionResult Picture(string name)
+    {
+        var file = _attachmentService.GetFile(name, "members");
+
+        if (file is null)
+            return NotFound();
+
+        return File(file.Value.Stream, file.Value.ContentType);
+    }
+
+    [HttpGet]
     public IActionResult Create()
     {
         return View(new CreateMemberViewModel());
@@ -40,12 +53,12 @@ public class MemberController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(CreateMemberViewModel model)
+    public async Task<IActionResult> Create(CreateMemberViewModel model, CancellationToken ct)
     {
         if (!ModelState.IsValid)
             return View(model);
 
-        var created = _memberService.CreateMember(model, out var error);
+        var (created, error) = await _memberService.CreateMemberAsync(model, ct);
 
         if (!created)
         {

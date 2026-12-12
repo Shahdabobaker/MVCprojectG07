@@ -7,12 +7,16 @@ namespace MVCprojectG02.Services;
 
 public class MemberService : IMemberService
 {
+    private const string PhotosFolder = "members";
+
     private readonly IMemberRepository _memberRepository;
+    private readonly IAttachmentService _attachmentService;
     private readonly IMapper _mapper;
 
-    public MemberService(IMemberRepository memberRepository, IMapper mapper)
+    public MemberService(IMemberRepository memberRepository, IAttachmentService attachmentService, IMapper mapper)
     {
         _memberRepository = memberRepository;
+        _attachmentService = attachmentService;
         _mapper = mapper;
     }
 
@@ -34,26 +38,38 @@ public class MemberService : IMemberService
         return _mapper.Map<MemberDetailsViewModel>(member);
     }
 
-    public bool CreateMember(CreateMemberViewModel model, out string? error)
+    public async Task<(bool Success, string? Error)> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
     {
-        error = null;
-
         if (_memberRepository.EmailExists(model.Email))
-        {
-            error = "This email is already used by another member.";
-            return false;
-        }
+            return (false, "This email is already used by another member.");
 
         if (_memberRepository.PhoneExists(model.Phone))
+            return (false, "This phone is already used by another member.");
+
+        string? photoName = null;
+
+        if (model.PhotoFile is not null && model.PhotoFile.Length > 0)
         {
-            error = "This phone is already used by another member.";
-            return false;
+            using var stream = model.PhotoFile.OpenReadStream();
+            photoName = await _attachmentService.UploadAsync(stream, model.PhotoFile.FileName, PhotosFolder, ct);
+
+            if (photoName is null)
+                return (false, "Photo upload failed. Use a JPG or PNG image up to 5 MB.");
         }
 
         var member = _mapper.Map<Member>(model);
         member.CreatedAt = DateTime.Now;
+        member.Photo = photoName;
 
-        return _memberRepository.Add(member);
+        if (!_memberRepository.Add(member))
+        {
+            if (photoName is not null)
+                _attachmentService.Delete(photoName, PhotosFolder);
+
+            return (false, "Failed to create the member.");
+        }
+
+        return (true, null);
     }
 
     public EditMemberViewModel? GetMemberForEdit(int id)
@@ -111,6 +127,12 @@ public class MemberService : IMemberService
             return false;
         }
 
-        return _memberRepository.Delete(id);
+        var photo = member.Photo;
+        var deleted = _memberRepository.Delete(id);
+
+        if (deleted && !string.IsNullOrEmpty(photo))
+            _attachmentService.Delete(photo, PhotosFolder);
+
+        return deleted;
     }
 }

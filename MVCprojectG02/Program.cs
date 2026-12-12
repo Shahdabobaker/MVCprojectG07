@@ -18,6 +18,7 @@ builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<IMemberService, MemberService>();
 builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
 builder.Services.AddScoped<IMembershipService, MembershipService>();
+builder.Services.AddScoped<IAttachmentService, AttachmentService>();
 builder.Services.AddSingleton<IMapper>(sp =>
 {
     var config = new MapperConfiguration(cfg => cfg.AddProfile<MappingProfile>());

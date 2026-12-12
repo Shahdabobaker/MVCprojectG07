@@ -1,4 +1,5 @@
-﻿using MVCprojectG02.Entities;
+﻿using Microsoft.AspNetCore.Http;
+using MVCprojectG02.Entities;
 using MVCprojectG02.Entities.Enum;
 using System.ComponentModel.DataAnnotations;
 
@@ -42,4 +43,7 @@ public class CreateMemberViewModel
     [StringLength(30, ErrorMessage = "City can't be longer than 30 characters")]
     [RegularExpression(@"^[a-zA-Z0-9 ]+$", ErrorMessage = "Letters, numbers and spaces only")]
     public string City { get; set; } = string.Empty;
+
+    [Display(Name = "Photo")]
+    public IFormFile? PhotoFile { get; set; }
 }
