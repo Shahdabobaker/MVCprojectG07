@@ -1,9 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MVCprojectG02.Services;
 using MVCprojectG02.ViewModels;
 
+
 namespace MVCprojectG02.Controllers;
 
+[Authorize]
 public class PlanController : Controller
 {
     private readonly IPlanService _planService;

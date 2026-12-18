@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using MVCprojectG02.Services;
 using MVCprojectG02.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MVCprojectG02.Controllers;
 
+[Authorize]
 public class MembershipController : Controller
 {
     private readonly IMembershipService _membershipService;

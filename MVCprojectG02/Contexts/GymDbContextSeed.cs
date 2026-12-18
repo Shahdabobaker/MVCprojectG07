@@ -71,4 +71,57 @@ public static class GymDbContextSeed
 
         context.SaveChanges();
     }
+    public static void SeedTrainersAndSessions(GymDbContext context)
+    {
+        if (context.Sessions.Any())
+            return;
+
+        var trainer = context.Trainers.FirstOrDefault();
+        if (trainer is null)
+        {
+            trainer = new Trainer
+            {
+                Name = "Ahmed Hassan",
+                Email = "ahmed.trainer@gmail.com",
+                Phone = "01012345670",
+                DateOfBirth = new DateTime(1990, 3, 10),
+                Gender = Gender.Male,
+                Address = new Address { BuildingNumber = 5, Street = "El Haram", City = "Giza" },
+                HireDate = new DateTime(2022, 1, 1),
+                Specialties = System.Enum.GetValues<Specialties>().First()
+            };
+            context.Trainers.Add(trainer);
+            context.SaveChanges();
+        }
+
+        var now = DateTime.Now;
+
+        context.Sessions.AddRange(
+            new Session
+            {
+                Description = "Morning Cardio",
+                Capacity = 15,
+                StartDate = now.AddDays(1),
+                EndDate = now.AddDays(1).AddHours(1),
+                TrainerId = trainer.Id
+            },
+            new Session
+            {
+                Description = "Strength Training",
+                Capacity = 15,
+                StartDate = now.AddHours(-1),
+                EndDate = now.AddHours(1),
+                TrainerId = trainer.Id
+            },
+            new Session
+            {
+                Description = "Yoga Basics",
+                Capacity = 15,
+                StartDate = now.AddDays(-2),
+                EndDate = now.AddDays(-2).AddHours(1),
+                TrainerId = trainer.Id
+            });
+
+        context.SaveChanges();
+    }
 }

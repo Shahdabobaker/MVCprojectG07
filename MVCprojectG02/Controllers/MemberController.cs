@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MVCprojectG02.Services;
 using MVCprojectG02.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MVCprojectG02.Controllers;
 
+[Authorize]
 public class MemberController : Controller
 {
     private readonly IMemberService _memberService;
@@ -109,8 +111,9 @@ public class MemberController : Controller
 
         TempData["SuccessMessage"] = "Member updated successfully.";
         return RedirectToAction(nameof(Index));
-    }
+    } 
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpGet]
     public IActionResult Delete(int id)
     {

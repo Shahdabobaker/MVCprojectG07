@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace MVCprojectG02.Configurations;
 
-// Rules shared by Member and Trainer
 public abstract class GymUserConfiguration<T> : BaseEntityConfiguration<T> where T : GymUser
 {
     public override void Configure(EntityTypeBuilder<T> builder)
@@ -26,11 +25,9 @@ public abstract class GymUserConfiguration<T> : BaseEntityConfiguration<T> where
         builder.Property(u => u.DateOfBirth).IsRequired();
         builder.Property(u => u.Gender).IsRequired();
 
-        // Email and phone must be unique
         builder.HasIndex(u => u.Email).IsUnique();
         builder.HasIndex(u => u.Phone).IsUnique();
 
-        // Valid email format + Egyptian phone: (010|011|012|015) followed by 8 digits
         builder.ToTable(t =>
         {
             t.HasCheckConstraint($"CK_{typeof(T).Name}s_Email", "[Email] LIKE '_%@_%._%'");
@@ -38,8 +35,6 @@ public abstract class GymUserConfiguration<T> : BaseEntityConfiguration<T> where
                 "[Phone] LIKE '01[0125][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
         });
 
-        // Address is stored inside the same table:
-        // Address_BuildingNumber, Address_Street, Address_City
         builder.OwnsOne(u => u.Address, address =>
         {
             address.Property(a => a.BuildingNumber).IsRequired();
